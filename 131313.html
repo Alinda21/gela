@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>隔层 · 手记</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #F7F1E7;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 2px, transparent 2px, transparent 8px),
+                radial-gradient(circle at 20% 30%, rgba(0,0,0,0.01) 0%, transparent 50%);
+            font-family: system-ui, -apple-system, 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 24px 16px 48px;
+            color: #4A3B32;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-size: 28px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            color: #4A3B32;
+        }
+        .header p {
+            font-size: 13px;
+            color: #B7A394;
+            margin-top: 6px;
+        }
+
+        /* 模块一：电量标签（居中放大） */
+        .battery-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .handwritten-tag {
+            background: #FEF7E0;
+            width: 220px;
+            padding: 16px 12px 14px 20px;
+            position: relative;
+            box-shadow: 4px 6px 14px rgba(0,0,0,0.08);
+            border-radius: 1px 12px 12px 1px;
+            transform: rotate(-1deg);
+            font-family: 'Courier New', 'Times New Roman', monospace;
+        }
+        .handwritten-tag::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0) 50%);
+            pointer-events: none;
+        }
+        .tape {
+            position: absolute;
+            background: rgba(210, 190, 160, 0.5);
+            width: 60px;
+            height: 22px;
+            top: -10px;
+            left: 20px;
+            transform: rotate(-12deg);
+            backdrop-filter: blur(1px);
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .tag-content {
+            font-size: 26px;
+            font-weight: bold;
+            color: #5C3E2E;
+        }
+        .tag-content small {
+            font-size: 14px;
+            font-weight: normal;
+            color: #9B7B62;
+        }
+        .listen-count {
+            font-size: 14px;
+            margin-top: 10px;
+            border-top: 1px dashed #DCC8B0;
+            padding-top: 8px;
+            color: #7D6652;
+        }
+        .btn-primary {
+            background: #D4A89A;
+            border: none;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #FDF9F2;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 14px;
+            width: auto;
+            font-family: inherit;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .btn-primary:active {
+            background: #C59181;
+            transform: scale(0.96);
+        }
+
+        /* 模块二：便利贴（窄版） */
+        .sticky-card {
+            background: #FEF8E7;
+            transform: rotate(0.5deg);
+            border-radius: 2px 12px 2px 12px;
+            box-shadow: 6px 8px 16px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,240,0.8);
+            padding: 18px 16px;
+            margin-bottom: 28px;
+            position: relative;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 94%, 97% 100%, 0% 100%);
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .sticky-card::before {
+            content: "";
+            position: absolute;
+            top: -5px;
+            left: 15%;
+            width: 70px;
+            height: 14px;
+            background: rgba(240, 225, 190, 0.7);
+            filter: blur(3px);
+            transform: rotate(-2deg);
+            pointer-events: none;
+        }
+        .sticky-text {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-family: 'Courier New', 'Times New Roman', cursive;
+            font-size: 18px;
+            color: #4A3B32;
+            resize: vertical;
+            outline: none;
+            padding: 0;
+            line-height: 1.4;
+        }
+        .sticky-text::placeholder {
+            color: #C7B59A;
+            font-style: italic;
+            font-size: 16px;
+        }
+        .btn-save {
+            background: #D4A89A;
+            border: none;
+            padding: 8px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #FDF9F2;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: block;
+            margin: 18px auto 0;
+            width: fit-content;
+            font-family: inherit;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .btn-save:active {
+            background: #C59181;
+            transform: scale(0.96);
+        }
+
+        /* 模块三：书包夹层（宽度与模块二相同） */
+        .drawer-section {
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .drawer-title {
+            font-size: 22px;
+            font-weight: 500;
+            color: #4A3B32;
+        }
+        .badge-count {
+            background-color: #EAD8D0;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #7F6A5C;
+            margin-left: 8px;
+        }
+        .toggle-btn {
+            background: none;
+            border: 1px solid #EAD8D0;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            color: #7F6A5C;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .toggle-btn:active {
+            background-color: #F7F1E7;
+        }
+        /* 小字 - 放在标题下方左对齐 */
+        .drawer-subtitle {
+            font-size: 11px;
+            color: #C0A98E;
+            margin-top: 4px;
+            margin-bottom: 12px;
+            font-style: italic;
+            text-align: left;
+        }
+
+        .drawer-box {
+            background: #FDF9F2;
+            border: 1px solid #EAD8D0;
+            border-radius: 28px;
+            padding: 20px;
+            min-height: 460px;
+            position: relative;
+            margin-top: 0px;
+            display: none;
+            box-shadow: inset 0 0 0 2px #FEFAF2, 0 6px 12px rgba(0,0,0,0.03);
+        }
+        .drawer-box.open {
+            display: block;
+        }
+        .stack-container {
+            position: relative;
+            width: 100%;
+            min-height: 420px;
+            background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.01) 0px, rgba(0,0,0,0.01) 1px, transparent 1px, transparent 6px);
+        }
+
+        /* 纸条样式 - 无多余文字图标 */
+        .paper-note-free {
+            position: absolute;
+            background: #F9EFE2;
+            background-image: repeating-linear-gradient(135deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 5px);
+            width: 130px;
+            min-height: 110px;
+            padding: 12px 12px;
+            cursor: pointer;
+            box-shadow: 4px 6px 12px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,240,0.6);
+            border-radius: 2px 12px 2px 12px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 95% 100%, 0% 100%);
+            transition: transform 0.15s, z-index 0s;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #4A3B32;
+            word-break: break-word;
+            backdrop-filter: blur(0px);
+            z-index: 1;
+            border-right: 1px solid rgba(0,0,0,0.03);
+            border-bottom: 1px solid rgba(0,0,0,0.03);
+        }
+        .paper-note-free.expanded {
+            min-height: 150px;
+            width: 160px;
+            background: #FEFAF2;
+            z-index: 100;
+            overflow-y: auto;
+            box-shadow: 6px 8px 16px rgba(0,0,0,0.15);
+        }
+        .paper-note-free .expanded-content {
+            display: none;
+        }
+        .paper-note-free.expanded .expanded-content {
+            display: block;
+        }
+        .paper-note-free.empty {
+            background: #F0E5D6;
+            opacity: 0.7;
+            justify-content: center;
+            align-items: center;
+            display: flex;
+        }
+        .paper-note-free .note-time {
+            font-size: 9px;
+            color: #B7A394;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        /* 动画飞鸟纸条 */
+        .fly-note {
+            position: fixed;
+            background: #F9EFE2;
+            width: 100px;
+            height: 110px;
+            border-radius: 2px 12px 2px 12px;
+            box-shadow: 4px 6px 16px rgba(0,0,0,0.2);
+            z-index: 3000;
+            pointer-events: none;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 90%, 95% 100%, 0% 100%);
+            background-image: repeating-linear-gradient(135deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 5px);
+            will-change: transform, opacity, width, height, top, left;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #4A3B32;
+            color: #FDF9F2;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            z-index: 2000;
+            white-space: nowrap;
+        }
+        footer {
+            text-align: center;
+            font-size: 11px;
+            color: #D0BBA8;
+            margin-top: 30px;
+        }
+        .reset-btn {
+            background: none;
+            border: 1px solid #EAD8D0;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 12px;
+            color: #7F6A5C;
+            cursor: pointer;
+            margin: 20px auto 0;
+            display: block;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>隔层 · 手记</h1>
+        <p>塞进书包夹层的零碎情绪</p>
+    </div>
+
+    <!-- 模块一 电量标签 -->
+    <div class="battery-wrapper">
+        <div class="handwritten-tag">
+            <div class="tape"></div>
+            <div class="tag-content">
+                倾听电量 · <span id="batteryPercent">80</span>%
+            </div>
+            <div class="listen-count" id="listenCountDisplay">今日已接住 · 0 次</div>
+            <button class="btn-primary" id="listenBtn">记一次倾听</button>
+        </div>
+    </div>
+
+    <!-- 模块二 便利贴 -->
+    <div class="sticky-card">
+        <textarea id="noteInput" class="sticky-text" rows="2" placeholder="此刻，小声说"></textarea>
+        <button class="btn-save" id="saveNoteBtn">叠起来收好</button>
+    </div>
+
+    <!-- 模块三 书包夹层 -->
+    <div class="drawer-section">
+        <div class="drawer-header">
+            <div class="drawer-title">
+                书包夹层
+                <span class="badge-count" id="noteCount">0</span>
+            </div>
+            <button class="toggle-btn" id="toggleDrawerBtn">打开隔层</button>
+        </div>
+        <div class="drawer-subtitle">随手塞，随意翻</div>
+        <div id="drawerBox" class="drawer-box">
+            <div id="stackContainer" class="stack-container"></div>
+        </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">清空所有数据</button>
+    <footer>每日早上6点重置电量   ·   纸条永远留存   ·   隔层内纸条随手塞放</footer>
+</div>
+<div id="toastMsg" class="toast"></div>
+
+<script>
+    (function(){
+        const STORAGE_BATTERY = 'pocket_battery';
+        const STORAGE_LISTEN_COUNT = 'pocket_listen_today';
+        const STORAGE_NOTES = 'pocket_notes_array';
+        const STORAGE_RESET_DATE = 'pocket_reset_date';
+
+        let currentBattery = 80;
+        let listenTotal = 0;
+        let notesArray = [];
+
+        const batteryPercentSpan = document.getElementById('batteryPercent');
+        const listenCountSpan = document.getElementById('listenCountDisplay');
+        const listenBtn = document.getElementById('listenBtn');
+        const noteInput = document.getElementById('noteInput');
+        const saveNoteBtn = document.getElementById('saveNoteBtn');
+        const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
+        const drawerBox = document.getElementById('drawerBox');
+        const stackContainer = document.getElementById('stackContainer');
+        const noteCountSpan = document.getElementById('noteCount');
+        const toastMsgDiv = document.getElementById('toastMsg');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const DISPLAY_COUNT = 16;
+
+        function updateBatteryUI() {
+            batteryPercentSpan.innerText = currentBattery;
+            listenCountSpan.innerText = `今日已接住 · ${listenTotal} 次`;
+            if(currentBattery < 0) currentBattery = 0;
+            if(currentBattery > 100) currentBattery = 100;
+        }
+
+        function persistMeta() {
+            localStorage.setItem(STORAGE_BATTERY, currentBattery);
+            localStorage.setItem(STORAGE_LISTEN_COUNT, listenTotal);
+        }
+
+        function persistNotes() {
+            localStorage.setItem(STORAGE_NOTES, JSON.stringify(notesArray));
+        }
+
+        function resetBatteryAndListen() {
+            currentBattery = 80;
+            listenTotal = 0;
+            updateBatteryUI();
+            persistMeta();
+            showToast('新的一天，电量已恢复80%');
+        }
+
+        function checkAndResetAt6AM() {
+            const now = new Date();
+            const today = now.toISOString().slice(0,10);
+            const hour = now.getHours();
+            let lastResetDate = localStorage.getItem(STORAGE_RESET_DATE);
+            if (hour >= 6 && lastResetDate !== today) {
+                resetBatteryAndListen();
+                localStorage.setItem(STORAGE_RESET_DATE, today);
+                return true;
+            }
+            return false;
+        }
+
+        function loadData() {
+            const savedNotes = localStorage.getItem(STORAGE_NOTES);
+            if(savedNotes) notesArray = JSON.parse(savedNotes);
+            else notesArray = [];
+
+            let savedBattery = localStorage.getItem(STORAGE_BATTERY);
+            let savedListen = localStorage.getItem(STORAGE_LISTEN_COUNT);
+            if(savedBattery !== null) currentBattery = Number(savedBattery);
+            else currentBattery = 80;
+            if(savedListen !== null) listenTotal = Number(savedListen);
+            else listenTotal = 0;
+            
+            updateBatteryUI();
+            updateNoteCountBadge();
+            checkAndResetAt6AM();
+            const afterBattery = localStorage.getItem(STORAGE_BATTERY);
+            const afterListen = localStorage.getItem(STORAGE_LISTEN_COUNT);
+            if(afterBattery !== null) currentBattery = Number(afterBattery);
+            if(afterListen !== null) listenTotal = Number(afterListen);
+            updateBatteryUI();
+        }
+
+        function updateNoteCountBadge() {
+            noteCountSpan.innerText = notesArray.length;
+        }
+
+        function getRandomSubset() {
+            const total = notesArray.length;
+            if (total === 0) return Array(DISPLAY_COUNT).fill(null);
+            const result = [];
+            for (let i = 0; i < DISPLAY_COUNT; i++) {
+                const randomIndex = Math.floor(Math.random() * total);
+                result.push(notesArray[randomIndex]);
+            }
+            return result;
+        }
+
+        function randomPositionAndRotation(containerWidth, containerHeight) {
+            const margin = 20;
+            const maxLeft = Math.max(containerWidth - 140, margin);
+            const maxTop = Math.max(containerHeight - 130, margin);
+            const left = margin + Math.random() * (maxLeft - margin);
+            const top = margin + Math.random() * (maxTop - margin);
+            const rotate = (Math.random() * 14 - 7).toFixed(1);
+            return { left, top, rotate };
+        }
+
+        function renderDrawer() {
+            if (!stackContainer) return;
+            let containerWidth = stackContainer.clientWidth;
+            let containerHeight = stackContainer.clientHeight;
+            if (containerWidth === 0) { containerWidth = 500; containerHeight = 400; }
+            const subset = getRandomSubset();
+            for (let i = subset.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [subset[i], subset[j]] = [subset[j], subset[i]];
+            }
+
+            stackContainer.innerHTML = '';
+            for (let i = 0; i < subset.length; i++) {
+                const note = subset[i];
+                const pos = randomPositionAndRotation(containerWidth, containerHeight);
+                const div = document.createElement('div');
+                div.className = 'paper-note-free';
+                if (note === null) {
+                    div.classList.add('empty');
+                    div.innerHTML = `<div class="expanded-content">暂未书写</div>`;
+                } else {
+                    div.setAttribute('data-text', note.text);
+                    div.setAttribute('data-time', note.timeStr);
+                    div.innerHTML = `
+                        <div class="expanded-content">
+                            <div style="margin-bottom:6px;">${escapeHtml(note.text)}</div>
+                            <div class="note-time">${escapeHtml(note.timeStr)}</div>
+                        </div>
+                    `;
+                }
+                div.style.left = pos.left + 'px';
+                div.style.top = pos.top + 'px';
+                div.style.transform = `rotate(${pos.rotate}deg)`;
+                div.style.zIndex = Math.floor(Math.random() * 20) + 1;
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (div.classList.contains('empty')) {
+                        showToast('这张纸条还没有写东西', 1000);
+                        return;
+                    }
+                    div.style.zIndex = 1000;
+                    div.classList.toggle('expanded');
+                });
+                stackContainer.appendChild(div);
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+        }
+
+        function showToast(msg, duration=1600) {
+            toastMsgDiv.innerText = msg;
+            toastMsgDiv.style.opacity = '1';
+            setTimeout(() => toastMsgDiv.style.opacity = '0', duration);
+        }
+
+        function addListen() {
+            if (currentBattery <= 0) {
+                showToast('电量见底了… 写张纸条缓一缓吧');
+                return;
+            }
+            currentBattery = Math.max(0, currentBattery - 5);
+            listenTotal += 1;
+            updateBatteryUI();
+            persistMeta();
+            showToast('接住了一次倾诉 · 电量 -5%');
+        }
+
+        // 动画：对折1秒 + 飞入1.5秒
+        function animatePaperFoldAndFly(callback) {
+            const btnRect = saveNoteBtn.getBoundingClientRect();
+            const targetRect = toggleDrawerBtn.getBoundingClientRect();
+            const fly = document.createElement('div');
+            fly.className = 'fly-note';
+            const startLeft = btnRect.left + btnRect.width/2 - 50;
+            const startTop = btnRect.top - 30;
+            fly.style.left = startLeft + 'px';
+            fly.style.top = startTop + 'px';
+            fly.style.width = '100px';
+            fly.style.height = '110px';
+            fly.style.opacity = '1';
+            document.body.appendChild(fly);
+            
+            fly.offsetHeight;
+            // 对折动画 (1秒)
+            fly.style.transition = 'all 1s ease-in-out';
+            fly.style.height = '12px';
+            fly.style.transform = 'rotate(6deg)';
+            
+            setTimeout(() => {
+                // 飞入动画 (1.5秒)
+                fly.style.transition = 'all 1.5s cubic-bezier(0.2, 0.9, 0.4, 1.2)';
+                const endLeft = targetRect.left + targetRect.width/2 - 25;
+                const endTop = targetRect.top + targetRect.height/2 - 6;
+                fly.style.left = endLeft + 'px';
+                fly.style.top = endTop + 'px';
+                fly.style.width = '50px';
+                fly.style.height = '50px';
+                fly.style.opacity = '0';
+                fly.style.transform = 'rotate(720deg) scale(0.1)';
+                
+                setTimeout(() => {
+                    fly.remove();
+                    if (callback) callback();
+                }, 1500);
+            }, 1000);
+        }
+
+        function addNote(text) {
+            if (!text.trim()) {
+                showToast('写点什么再叠起来吧');
+                return false;
+            }
+            const now = new Date();
+            const timeStr = `${now.getMonth()+1}月${now.getDate()}日 ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+            const newNote = {
+                text: text.trim(),
+                timeStr: timeStr,
+                timestamp: now.getTime()
+            };
+            notesArray.unshift(newNote);
+            persistNotes();
+            updateNoteCountBadge();
+            if (drawerBox.classList.contains('open')) {
+                renderDrawer();
+            }
+            showToast('已塞进隔层');
+            return true;
+        }
+
+        let isDrawerOpen = false;
+        function toggleDrawer() {
+            if (isDrawerOpen) {
+                drawerBox.classList.remove('open');
+                toggleDrawerBtn.innerText = '打开隔层';
+            } else {
+                drawerBox.classList.add('open');
+                toggleDrawerBtn.innerText = '收起隔层';
+                renderDrawer();
+            }
+            isDrawerOpen = !isDrawerOpen;
+        }
+
+        function resetAllData() {
+            if (confirm('确定要清空所有数据吗？包括所有纸条和电量，不可撤销。')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        listenBtn.addEventListener('click', addListen);
+        saveNoteBtn.addEventListener('click', () => {
+            const text = noteInput.value;
+            if (text.trim()) {
+                animatePaperFoldAndFly(() => {
+                    if (addNote(text)) {
+                        noteInput.value = '';
+                    }
+                });
+            } else {
+                showToast('写点什么再叠起来吧');
+            }
+        });
+        toggleDrawerBtn.addEventListener('click', toggleDrawer);
+        resetBtn.addEventListener('click', resetAllData);
+
+        loadData();
+        drawerBox.classList.remove('open');
+        isDrawerOpen = false;
+        toggleDrawerBtn.innerText = '打开隔层';
+    })();
+</script>
+</body>
+</html>
